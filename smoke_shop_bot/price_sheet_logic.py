@@ -235,6 +235,18 @@ def _grouped_by_brand(flat_items: list[dict]) -> list[dict]:
     return ordered
 
 
+def _ordered_like_catalog(flat_items: list[dict], category_of_brand: dict[str, str]) -> list[dict]:
+    """ترتيب نشرة الزبون: نفس ترتيب الكتالوج (data/catalog.json) — الأقسام بترتيبها،
+    وجوا كل قسم البرندات بنفس تسلسلها بالكتالوج. category_of_brand مبني من الكتالوج
+    بنفس هالتسلسل (قسم ← برندات القسم)، فترتيب مفاتيحو هو الترتيب المطلوب. برند مش
+    موجود بالكتالوج (ما لازم يصير) بيروح لآخر القائمة. رقم الصنف (index) ما بيتغير —
+    بس ترتيب العرض. الأصناف جوا كل برند بتضل بترتيبها بـ price_sheet.json."""
+    position = {brand: pos for pos, brand in enumerate(category_of_brand)}
+    last = len(position)
+    grouped = _grouped_by_brand(flat_items)  # sorted() مستقر: بيحافظ على ترتيب الأصناف جوا البرند
+    return sorted(grouped, key=lambda item: position.get(item["brand"], last))
+
+
 # ---------------------------------------------------------------------------
 # نص القائمة المرجعية للتاجر (بعد /setprices) — مقسومة لعدة رسائل لو لزم
 # ---------------------------------------------------------------------------
@@ -350,7 +362,12 @@ def format_customer_prices(
         else:
             current += line
 
-    for item in _grouped_by_brand(flat_items):
+    ordered_items = (
+        _ordered_like_catalog(flat_items, category_of_brand)
+        if category_of_brand
+        else _grouped_by_brand(flat_items)
+    )
+    for item in ordered_items:
         idx = item["index"]
         price = prices.get(idx, item["default_price"])
         if not price:
