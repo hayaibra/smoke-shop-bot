@@ -389,12 +389,6 @@
       "MT": [
         "MT كوين"
       ],
-      "دفتر شام": [
-        "دفتر شام"
-      ],
-      "بالميرا": [
-        "فلتر بالميرا"
-      ],
       "ناشفال": [
         "ناشفال ازرق",
         "ناشفال طويل"
@@ -992,40 +986,6 @@
         }
       ],
       "MT": [
-        {
-          "name": "🎁 كروز",
-          "fixed": false,
-          "multiplier": 1
-        },
-        {
-          "name": "🥡 نص كروز",
-          "fixed": true,
-          "multiplier": 0.5
-        },
-        {
-          "name": "📦📦 كرتونة",
-          "fixed": false,
-          "multiplier": 50
-        }
-      ],
-      "دفتر شام": [
-        {
-          "name": "🎁 كروز",
-          "fixed": false,
-          "multiplier": 1
-        },
-        {
-          "name": "🥡 نص كروز",
-          "fixed": true,
-          "multiplier": 0.5
-        },
-        {
-          "name": "📦📦 كرتونة",
-          "fixed": false,
-          "multiplier": 50
-        }
-      ],
-      "بالميرا": [
         {
           "name": "🎁 كروز",
           "fixed": false,
