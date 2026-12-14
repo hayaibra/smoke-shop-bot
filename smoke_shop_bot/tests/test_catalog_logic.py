@@ -749,6 +749,18 @@ class TestSplitDepositAmount(unittest.TestCase):
         self.assertEqual((deposit, remaining), (37500, 37501))
 
 
+class TestShamcashFee(unittest.TestCase):
+    def test_one_percent_rounded_to_nearest_ten(self):
+        self.assertEqual(cl.shamcash_fee(100000), 1000)
+        self.assertEqual(cl.shamcash_fee(122500), 1230)   # 1225 → 1230 (٥ لفوق)
+        self.assertEqual(cl.shamcash_fee(70000), 700)
+        self.assertEqual(cl.shamcash_fee(61250), 610)     # 612.5 → 610
+
+    def test_small_amounts(self):
+        self.assertEqual(cl.shamcash_fee(500), 10)        # 5 → 10 (٥ لفوق)
+        self.assertEqual(cl.shamcash_fee(400), 0)
+
+
 class TestParseCount(unittest.TestCase):
     def test_valid_western_digits(self):
         self.assertEqual(cl.parse_count("3"), 3)

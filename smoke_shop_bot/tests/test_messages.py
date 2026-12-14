@@ -137,6 +137,40 @@ class TestPaymentSummaryInOrderConfirmation(unittest.TestCase):
         self.assertNotIn("💰", with_amounts)
 
 
+class TestShamcashFeeMessages(unittest.TestCase):
+    def test_prepaid_shamcash_shows_breakdown_and_total(self):
+        text = m.prepaid_instructions("100000", "شام كاش", "0999", "أبو أحمد", base_amount=100000, fee=1000)
+        self.assertIn("قيمة الطلب 100000", text)
+        self.assertIn("ضريبة سحب شام كاش 1%: 1000", text)
+        self.assertIn("المبلغ المطلوب تحويله: 101000", text)
+        self.assertIn("0999", text)
+
+    def test_prepaid_without_fee_is_unchanged(self):
+        text = m.prepaid_instructions("100000", "سيريتل كاش", "0988", "أبو أحمد")
+        self.assertNotIn("ضريبة", text)
+        self.assertIn("حوّل مبلغ 100000 عبر سيريتل كاش", text)
+
+    def test_prepaid_shamcash_without_clear_amount_shows_note(self):
+        text = m.prepaid_instructions("المبلغ يلي تأكدلك ياه", "شام كاش", "0999", "x", fee_note=True)
+        self.assertIn("ضريبة سحب 1%", text)
+
+    def test_deposit_split_shamcash_adds_fee_to_deposit_only(self):
+        text = m.deposit_instructions_split(200000, 100000, 100000, "شام كاش", "0999", "x", fee=1000)
+        self.assertIn("قيمة الطلب الإجمالية 200000", text)
+        self.assertIn("المبلغ المطلوب تحويله هلق: 101000", text)
+        self.assertIn("الباقي 100000", text)
+
+    def test_deposit_split_without_fee_is_unchanged(self):
+        text = m.deposit_instructions_split(200000, 100000, 100000, "سيريتل كاش", "0988", "x")
+        self.assertNotIn("ضريبة", text)
+
+    def test_confirmation_and_admin_notice_show_fee(self):
+        conf = m.order_confirmation("cart", payment_method="prepaid", paid_amount=100000, remaining_amount=0, fee=1000)
+        self.assertIn("ضريبة سحب شام كاش 1% (1000)", conf)
+        conf_no_fee = m.order_confirmation("cart", payment_method="prepaid", paid_amount=100000, remaining_amount=0)
+        self.assertNotIn("ضريبة", conf_no_fee)
+
+
 class TestPaymentSummaryInAdminNotice(unittest.TestCase):
     def _notice(self, **kwargs):
         base = dict(
