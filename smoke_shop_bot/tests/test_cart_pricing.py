@@ -879,7 +879,7 @@ class TestRealCatalogAndPriceSheetConsistency(unittest.TestCase):
             for type_ in cl.get_types(self.catalog, category)
         )
         self.assertEqual(total_variants, len(self.flat_items) - len(self.ORPHANED_PRICE_SHEET_ITEMS))
-        self.assertEqual(total_variants, 480)
+        self.assertEqual(total_variants, 482)
 
 
 class TestRealCatalogCharcoalCartonUnits(unittest.TestCase):

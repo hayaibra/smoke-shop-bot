@@ -84,7 +84,16 @@ class TestCatalogLoading(unittest.TestCase):
         self.assertIn("اليغانس", cl.get_types(self.catalog, "دخان"))
         self.assertEqual(len(cl.get_types(self.catalog, "دخان")), 36)  # بالميرا + دفتر شام انضموا لنوع \"ملحقات دخان عربي\"
         # ١٤ ناقص ٤ ماركات انحذفوا بالكامل بعدين (الخلة/تيرا/دينفر/ملكي).
-        self.assertEqual(len(cl.get_types(self.catalog, "معسل")), 10)
+        self.assertEqual(len(cl.get_types(self.catalog, "معسل")), 11)  # + "الحبايب"
+
+    def test_habayeb_molasses_type_added_at_end_with_two_variants(self):
+        # نوع معسل جديد "الحبايب": بآخر قائمة المعسل، وفيه صنفين.
+        types = cl.get_types(self.catalog, "معسل")
+        self.assertEqual(types[-1], "الحبايب")
+        self.assertEqual(
+            cl.get_variants(self.catalog, "معسل", "الحبايب"),
+            ["الحبايب بولو", "الحبايب تفاحتين"],
+        )
 
     def test_dukhan_priority_brands_appear_first_in_requested_order(self):
         # التاجرة طلبت هالخمس ماركات تطلع أول شي بقائمة اختيار النوع (دخان)،
