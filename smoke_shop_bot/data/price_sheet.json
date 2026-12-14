@@ -2963,5 +2963,18 @@
         "default_price": 0
       }
     ]
+  },
+  {
+    "brand": "الحبايب",
+    "items": [
+      {
+        "name": "الحبايب بولو",
+        "default_price": 0
+      },
+      {
+        "name": "الحبايب تفاحتين",
+        "default_price": 0
+      }
+    ]
   }
 ]
