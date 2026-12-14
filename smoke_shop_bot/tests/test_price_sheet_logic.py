@@ -167,6 +167,26 @@ class TestFormatting(unittest.TestCase):
         self.assertIn("🔸 جيتان", joined)
         self.assertIn("🔸 تي اس", joined)
 
+    def test_customer_prices_follow_catalog_order_with_category_mapping(self):
+        # ترتيب النشرة = ترتيب الكتالوج (مش ترتيب price_sheet.json): الأقسام بترتيبها،
+        # والبرندات جوا كل قسم بنفس تسلسلها بالكتالوج، وكل قسم بيطلع مرة وحدة.
+        groups = [
+            {"brand": "ناشفال", "items": [{"name": "ناشفال ازرق", "default_price": 1000}]},
+            {"brand": "معسل أ", "items": [{"name": "معسل أ كف", "default_price": 2000}]},
+            {"brand": "ماستر", "items": [{"name": "ماستر طويل", "default_price": 3000}]},
+            {"brand": "ناشفال", "items": [{"name": "ناشفال طويل", "default_price": 4000}]},
+        ]
+        flat = ps.flatten_items(groups)
+        prices = ps.effective_prices(flat, {})
+        category_of_brand = {"ماستر": "🚬 دخان", "ناشفال": "🚬 دخان", "معسل أ": "💨 معسل"}
+        joined = "\n".join(
+            ps.format_customer_prices(flat, prices, "محل", "2026-11-30", category_of_brand=category_of_brand)
+        )
+        self.assertEqual(joined.count("🚬 دخان"), 1)
+        self.assertLess(joined.index("🔸 ماستر"), joined.index("🔸 ناشفال"))
+        self.assertLess(joined.index("🔸 ناشفال"), joined.index("💨 معسل"))
+        self.assertEqual(joined.count("🔸 ناشفال"), 1)
+
     def test_same_brand_scattered_across_multiple_groups_shows_header_once(self):
         # لو نفس اسم البرند موجود بأكتر من مجموعة متفرقة بالملف (صار هيك فعلياً
         # لبعض ماركات الفحم بعد إضافات لاحقة، لتفادي تحريك مواقع أصناف موجودة)،

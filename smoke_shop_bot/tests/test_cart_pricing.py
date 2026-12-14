@@ -429,6 +429,19 @@ class TestRealCatalogAndPriceSheetConsistency(unittest.TestCase):
         ("ايكو نارا", "فحم إيكو نارا"),
     }
 
+    # قسم "دخان وزاري" انحذف بالكامل من الكتالوج (طلب التاجرة): الأصناف المفصّلة
+    # لماركاته الأربعة بضلها بـ price_sheet.json كـ orphans (الأصناف العامة الأربعة
+    # أصلاً orphans فوق).
+    ORPHANED_PRICE_SHEET_ITEMS |= {
+        ("مالبورو", "مالبورو ابيض"), ("مالبورو", "مالبورو احمر"),
+        ("مالبورو", "مالبورو كوين ازرق"), ("مالبورو", "مالبورو كوين اسود"),
+        ("كينت", "كينت فضي"), ("كينت", "كينت ازرق"),
+        ("ونستون", "ونستون فضي"), ("ونستون", "ونستون ازرق"), ("ونستون", "ونستون احمر"),
+        ("ونستون", "ونستون كوين ازرق"), ("ونستون", "ونستون كوين فضي"),
+        ("دفيدوف", "دفيدوف دهبي عريض"), ("دفيدوف", "دفيدوف ابيض عريض"),
+        ("دفيدوف", "دفيدوف خمري عريض"), ("دفيدوف", "دفيدوف سليم"),
+    }
+
     def setUp(self):
         self.catalog = cl.load_catalog(CATALOG_PATH)
         flat_items = ps.flatten_items(ps.load_price_sheet(PRICE_SHEET_PATH))
@@ -866,7 +879,7 @@ class TestRealCatalogAndPriceSheetConsistency(unittest.TestCase):
             for type_ in cl.get_types(self.catalog, category)
         )
         self.assertEqual(total_variants, len(self.flat_items) - len(self.ORPHANED_PRICE_SHEET_ITEMS))
-        self.assertEqual(total_variants, 495)
+        self.assertEqual(total_variants, 480)
 
 
 class TestRealCatalogCharcoalCartonUnits(unittest.TestCase):

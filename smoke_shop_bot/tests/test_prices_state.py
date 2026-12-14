@@ -47,7 +47,7 @@ class TestCategoryOfBrand(unittest.TestCase):
         self.assertEqual(
             prices_state.CATEGORY_OF_BRAND["اراكيل الكترونية برو"], "🔋 اراكيل الكترونية"
         )
-        self.assertEqual(prices_state.CATEGORY_OF_BRAND["مالبورو"], "🚬 دخان وزاري")
+        self.assertNotIn("مالبورو", prices_state.CATEGORY_OF_BRAND)  # قسم "دخان وزاري" انحذف
         self.assertEqual(prices_state.CATEGORY_OF_BRAND["افانا"], "🔥 فحم")
 
 
@@ -201,28 +201,10 @@ class TestVisibleFlatItems(unittest.TestCase):
         # صنف "مادوكس" الجديد (المضاف لماركة "كابتن بلاك" بآخر price_sheet.json) ظاهر برقمه الجديد.
         self.assertIn(("كابتن بلاك", "مادوكس"), visible_by_pair)
         self.assertEqual(visible_by_pair[("كابتن بلاك", "مادوكس")]["index"], 581)
-        # أول ٤ ماركات جوا القسم الجديد "دخان وزاري": الصنف العام تبع كل
-        # وحدة منهن انحذف بعدين (مالبورو/كينت/ونستون/دفيدوف) — orphans، شوف فوق.
-        self.assertNotIn(("مالبورو", "مالبورو"), visible_by_pair)
-        self.assertNotIn(("كينت", "كينت"), visible_by_pair)
-        self.assertNotIn(("ونستون", "ونستون"), visible_by_pair)
-        self.assertNotIn(("دفيدوف", "دفيدوف"), visible_by_pair)
-        # ٤ أصناف مفصّلة جداد جوا ماركة "دفيدوف" ظاهرين بأرقامهن الجديدة.
-        for i, name in enumerate(["دفيدوف دهبي عريض", "دفيدوف ابيض عريض", "دفيدوف خمري عريض", "دفيدوف سليم"]):
-            self.assertIn(("دفيدوف", name), visible_by_pair, msg=name)
-            self.assertEqual(visible_by_pair[("دفيدوف", name)]["index"], 597 + i, msg=name)
-        # ٤ أصناف مفصّلة جداد جوا ماركة "مالبورو" ظاهرين بأرقامهن الجديدة.
-        for i, name in enumerate(["مالبورو ابيض", "مالبورو احمر", "مالبورو كوين ازرق", "مالبورو كوين اسود"]):
-            self.assertIn(("مالبورو", name), visible_by_pair, msg=name)
-            self.assertEqual(visible_by_pair[("مالبورو", name)]["index"], 586 + i, msg=name)
-        # صنفين مفصّلين جداد جوا ماركة "كينت" ظاهرين بأرقامهن الجديدة.
-        for i, name in enumerate(["كينت فضي", "كينت ازرق"]):
-            self.assertIn(("كينت", name), visible_by_pair, msg=name)
-            self.assertEqual(visible_by_pair[("كينت", name)]["index"], 590 + i, msg=name)
-        # ٥ أصناف مفصّلة جداد جوا ماركة "ونستون" ظاهرين بأرقامهن الجديدة.
-        for i, name in enumerate(["ونستون فضي", "ونستون ازرق", "ونستون احمر", "ونستون كوين ازرق", "ونستون كوين فضي"]):
-            self.assertIn(("ونستون", name), visible_by_pair, msg=name)
-            self.assertEqual(visible_by_pair[("ونستون", name)]["index"], 592 + i, msg=name)
+        # قسم "دخان وزاري" انحذف: ولا صنف من ماركاته (مالبورو/كينت/ونستون/دفيدوف)
+        # بيظهر هلق (orphans، شوف فوق).
+        for brand in ("مالبورو", "كينت", "ونستون", "دفيدوف"):
+            self.assertFalse([pair for pair in visible_by_pair if pair[0] == brand], msg=brand)
         # ماركة فحم جديدة "افانا" (بصنف وحيد بنفس اسمها) ظاهرة برقمها الجديد.
         self.assertIn(("افانا", "افانا"), visible_by_pair)
         self.assertEqual(visible_by_pair[("افانا", "افانا")]["index"], 609)
@@ -256,7 +238,7 @@ class TestVisibleFlatItems(unittest.TestCase):
         self.assertEqual(visible_by_pair[("ايكو نارا", "فحم ايكو نارا احمر")]["index"], 614)
 
     def test_visible_count_is_full_count_minus_orphans(self):
-        self.assertEqual(len(prices_state.visible_flat_items()), len(prices_state.FLAT_ITEMS) - 120)
+        self.assertEqual(len(prices_state.visible_flat_items()), len(prices_state.FLAT_ITEMS) - 135)
 
 
 class TestCurrentPricesWithUsdRate(unittest.TestCase):

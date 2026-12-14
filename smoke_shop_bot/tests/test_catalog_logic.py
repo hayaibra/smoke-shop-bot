@@ -18,67 +18,16 @@ class TestCatalogLoading(unittest.TestCase):
         self.catalog = cl.load_catalog(CATALOG_PATH)
 
     def test_categories_order(self):
-        # "دخان وزاري" انتقل لثاني خيار (بعد "دخان") بالقائمة الرئيسية.
+        # قسم "دخان وزاري" انحذف بالكامل من الكتالوج (طلب التاجرة).
         self.assertEqual(
             cl.get_categories(self.catalog),
-            ["دخان", "دخان وزاري", "معسل", "فحم", "إكسسوارات", "اراكيل الكترونية", "قداحات"],
+            ["دخان", "معسل", "فحم", "إكسسوارات", "اراكيل الكترونية", "قداحات"],
         )
 
-    def test_new_dukhan_wizari_category_added_empty(self):
-        # قسم رئيسي جديد "دخان وزاري" (زر جديد بالقائمة الرئيسية، هلق ثاني
-        # خيار بعد "دخان") — بنفس وحدات "دخان" العادية (كروز/نص كروز).
-        self.assertEqual(cl.category_button_label(self.catalog, "دخان وزاري"), "🚬 دخان وزاري")
-        units = cl.get_units(self.catalog, "دخان وزاري")
-        self.assertEqual({u["name"] for u in units}, {"🎁 كروز", "🥡 نص كروز"})
-
-    def test_dukhan_wizari_first_four_brands_added_self_named(self):
-        # أول ٤ ماركات انضافوا جوا "دخان وزاري": مالبورو/كينت/ونستون/دفيدوف
-        # — كل وحدة منهن انضافت أول شي بلا تفاصيل (متل ماركة "فان" بصنف
-        # وحيد بنفس اسم الماركة)، وبعدين كل وحدة منهن انضافلها أصناف مفصّلة
-        # (شوف الاختبارات المخصصة لكل ماركة تحت).
-        types = cl.get_types(self.catalog, "دخان وزاري")
-        self.assertEqual(types, ["مالبورو", "كينت", "ونستون", "دفيدوف"])
-
-    def test_dukhan_wizari_malboro_variants_added(self):
-        # أضفنا ٤ أصناف مفصّلة لماركة "مالبورو" (بقسم "دخان وزاري")، وبعدين
-        # حذفنا الصنف العام "مالبورو" (يلي كان placeholder) لما صارت في
-        # أصناف مفصّلة تغطيه.
-        variants = cl.get_variants(self.catalog, "دخان وزاري", "مالبورو")
-        self.assertEqual(
-            variants,
-            ["مالبورو ابيض", "مالبورو احمر", "مالبورو كوين ازرق", "مالبورو كوين اسود"],
-        )
-        self.assertNotIn("مالبورو", variants)
-        self.assertTrue(cl.has_variants(self.catalog, "دخان وزاري", "مالبورو"))
-
-    def test_dukhan_wizari_kent_variants_added(self):
-        # أضفنا صنفين مفصّلين لماركة "كينت" (بقسم "دخان وزاري")، وبعدين
-        # حذفنا الصنف العام "كينت" (placeholder) لما صارت في أصناف مفصّلة.
-        variants = cl.get_variants(self.catalog, "دخان وزاري", "كينت")
-        self.assertEqual(variants, ["كينت فضي", "كينت ازرق"])
-        self.assertNotIn("كينت", variants)
-        self.assertTrue(cl.has_variants(self.catalog, "دخان وزاري", "كينت"))
-
-    def test_dukhan_wizari_winston_variants_added(self):
-        # أضفنا ٥ أصناف مفصّلة لماركة "ونستون" (بقسم "دخان وزاري")، وبعدين
-        # حذفنا الصنف العام "ونستون" (placeholder) لما صارت في أصناف مفصّلة.
-        variants = cl.get_variants(self.catalog, "دخان وزاري", "ونستون")
-        self.assertEqual(
-            variants,
-            ["ونستون فضي", "ونستون ازرق", "ونستون احمر", "ونستون كوين ازرق", "ونستون كوين فضي"],
-        )
-        self.assertNotIn("ونستون", variants)
-        self.assertTrue(cl.has_variants(self.catalog, "دخان وزاري", "ونستون"))
-
-    def test_dukhan_wizari_davidoff_variants_replaced_only(self):
-        # التاجرة طلبت أصناف "دفيدوف" المفصّلة "فقط" — يعني استبدال كامل
-        # مباشرة (مش إضافة فوق الصنف العام زي مالبورو/كينت/ونستون قبلها).
-        variants = cl.get_variants(self.catalog, "دخان وزاري", "دفيدوف")
-        self.assertEqual(
-            variants,
-            ["دفيدوف دهبي عريض", "دفيدوف ابيض عريض", "دفيدوف خمري عريض", "دفيدوف سليم"],
-        )
-        self.assertNotIn("دفيدوف", variants)
+    def test_dukhan_wizari_category_removed(self):
+        # قسم "دخان وزاري" (مالبورو/كينت/ونستون/دفيدوف) انحذف من الكتالوج؛
+        # أصنافه بضلها بـ price_sheet.json (orphans) منشان أرقام الأصناف ما تتحرك.
+        self.assertNotIn("دخان وزاري", cl.get_categories(self.catalog))
 
     def test_mazaya_variants_after_cleanup_and_reorder(self):
         # حذفنا ٥ أصناف من "معسل مزايا" (فرنسي، نكهات، كف بحريني/كف بولو،
@@ -133,7 +82,7 @@ class TestCatalogLoading(unittest.TestCase):
         # الأنواع (types) هلق هيي براندات حقيقية من نشرة أسعار التاجر، مش بيانات تجريبية.
         self.assertIn("ماستر", cl.get_types(self.catalog, "دخان"))
         self.assertIn("اليغانس", cl.get_types(self.catalog, "دخان"))
-        self.assertEqual(len(cl.get_types(self.catalog, "دخان")), 37)
+        self.assertEqual(len(cl.get_types(self.catalog, "دخان")), 36)  # بالميرا + دفتر شام انضموا لنوع \"ملحقات دخان عربي\"
         # ١٤ ناقص ٤ ماركات انحذفوا بالكامل بعدين (الخلة/تيرا/دينفر/ملكي).
         self.assertEqual(len(cl.get_types(self.catalog, "معسل")), 10)
 
@@ -143,7 +92,7 @@ class TestCatalogLoading(unittest.TestCase):
         types = cl.get_types(self.catalog, "دخان")
         self.assertEqual(types[:5], ["ماستر", "كابتن بلاك", "كلواز", "البرو", "روز"])
         # ٤٠ ناقص "جتان" و"كلواز عريض" و"مادوكس" يلي انحذفوا بالكامل بعدين.
-        self.assertEqual(len(types), 37)
+        self.assertEqual(len(types), 36)  # بالميرا + دفتر شام انضموا لنوع "ملحقات دخان عربي"
 
     def test_klewaz_8s_brand_renamed_to_klewaz(self):
         # الماركة يلي كان اسما "كلواز 8 S" صار اسمها "كلواز" بس (تبديل اسم
