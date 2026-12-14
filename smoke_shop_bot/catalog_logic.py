@@ -151,6 +151,18 @@ def split_deposit_amount(total_amount: int) -> tuple[int, int]:
     return deposit, remaining
 
 
+SHAMCASH_FEE_PERCENT = 1  # ضريبة سحب شام كاش (٪) — بتنضاف على المبلغ المحوّل عبر شام كاش
+
+
+def shamcash_fee(amount: int) -> int:
+    """
+    ضريبة سحب شام كاش على المبلغ المحوّل: ١٪، مقرّبة لأقرب ١٠ ليرة (نفس قاعدة تقريب
+    الأسعار بالمحل). التقريب "نص لفوق" (٥ بتروح لفوق) بدل تقريب بايثون الافتراضي.
+    """
+    raw = amount * SHAMCASH_FEE_PERCENT
+    return ((raw + 500) // 1000) * 10  # = round_half_up(amount * 1% / 10) * 10
+
+
 def format_quantity(unit_name: str, fixed: bool, count: Optional[int] = None) -> str:
     """
     بترجع نص الكمية النهائي يلي بينخزن بالسلة.

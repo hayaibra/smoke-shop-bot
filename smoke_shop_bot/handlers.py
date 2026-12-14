@@ -8,6 +8,7 @@ import datetime as dt
 import json
 import logging
 import time
+from typing import Optional
 
 import pytz
 from telegram import Update
@@ -182,6 +183,7 @@ def _reset_cart_fields(user_data: dict) -> None:
     user_data["unit_name"] = None
     user_data["unit_fixed"] = None
     user_data["payment_method"] = None
+    user_data["cash_service"] = None
     user_data["customer_name"] = None
     user_data["customer_address"] = None
     user_data["customer_phone"] = None
@@ -1034,6 +1036,7 @@ async def cb_pay_prepaid(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     chat_id = update.effective_chat.id
     user_data = context.user_data
     user_data["payment_method"] = "prepaid"
+    user_data["cash_service"] = None  # لسا ما اختار شام كاش/سيريتل كاش
     user_data["state"] = "awaiting_payment_photo"
     await context.bot.send_message(
         chat_id, messages.CHOOSE_CASH_SERVICE_PROMPT, reply_markup=kb.build_cash_service_keyboard()
@@ -1046,6 +1049,7 @@ async def cb_pay_cod(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     chat_id = update.effective_chat.id
     user_data = context.user_data
     user_data["payment_method"] = "cod"
+    user_data["cash_service"] = None  # لسا ما اختار شام كاش/سيريتل كاش
     user_data["state"] = "awaiting_name"
     await context.bot.send_message(chat_id, messages.COD_INTRO)
     _schedule_idle_reminder(context, chat_id)
@@ -1056,6 +1060,7 @@ async def cb_pay_deposit(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     chat_id = update.effective_chat.id
     user_data = context.user_data
     user_data["payment_method"] = "deposit"
+    user_data["cash_service"] = None  # لسا ما اختار شام كاش/سيريتل كاش
     user_data["state"] = "awaiting_name"
     await context.bot.send_message(chat_id, messages.DEPOSIT_INTRO)
     _schedule_idle_reminder(context, chat_id)
@@ -1082,20 +1087,34 @@ async def cb_cash_service(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
 
     payment_method = user_data.get("payment_method")
     last_quote_text = storage.get_last_quote(config.QUOTES_PATH, chat_id)
+    user_data["cash_service"] = service_key  # منحتاجه لاحقاً لحساب/عرض ضريبة شام كاش
+    is_shamcash = service_key == "shamcash"
+
+    total_amount = cl.extract_amount(last_quote_text) if last_quote_text else None
 
     if payment_method == "deposit":
-        total_amount = cl.extract_amount(last_quote_text) if last_quote_text else None
         if total_amount is not None:
             deposit_amount, remaining_amount = cl.split_deposit_amount(total_amount)
             text = messages.deposit_instructions_split(
-                total_amount, deposit_amount, remaining_amount, service_label, account_number, account_name
+                total_amount, deposit_amount, remaining_amount, service_label, account_number, account_name,
+                fee=cl.shamcash_fee(deposit_amount) if is_shamcash else None,
             )
         else:
             amount_text = last_quote_text or "المبلغ يلي تأكدلك ياه قبل شوي"
-            text = messages.deposit_instructions(amount_text, service_label, account_number, account_name)
+            text = messages.deposit_instructions(
+                amount_text, service_label, account_number, account_name, fee_note=is_shamcash
+            )
     else:  # prepaid
         amount_text = last_quote_text or "المبلغ يلي تأكدلك ياه قبل شوي"
-        text = messages.prepaid_instructions(amount_text, service_label, account_number, account_name)
+        if is_shamcash and total_amount is not None:
+            text = messages.prepaid_instructions(
+                amount_text, service_label, account_number, account_name,
+                base_amount=total_amount, fee=cl.shamcash_fee(total_amount),
+            )
+        else:
+            text = messages.prepaid_instructions(
+                amount_text, service_label, account_number, account_name, fee_note=is_shamcash
+            )
 
     await context.bot.send_message(chat_id, text)
     _schedule_idle_reminder(context, chat_id)
@@ -1188,12 +1207,22 @@ def _payment_split_for(user_data: dict, chat_id: int, payment_method: str) -> tu
     return total_amount, 0, total_amount
 
 
+def _shamcash_fee_for(user_data: dict, payment_method: str, paid_amount) -> Optional[int]:
+    """ضريبة شام كاش (1٪) على المبلغ المحوّل (الكل بالدفع المسبق، الرعبون بدفع رعبون). None إذا مو شام كاش."""
+    if user_data.get("cash_service") != "shamcash":
+        return None
+    if payment_method not in ("prepaid", "deposit") or not paid_amount:
+        return None
+    return cl.shamcash_fee(paid_amount)
+
+
 async def _finalize_order(update: Update, context: ContextTypes.DEFAULT_TYPE, payment_proof: bool) -> None:
     chat_id = update.effective_chat.id
     user_data = context.user_data
     cart_text = cl.format_cart_text(user_data.get("cart", []))
     payment_method = user_data.get("payment_method")
     _, paid_amount, remaining_amount = _payment_split_for(user_data, chat_id, payment_method)
+    fee = _shamcash_fee_for(user_data, payment_method, paid_amount)
 
     await context.bot.send_message(
         chat_id,
@@ -1202,6 +1231,7 @@ async def _finalize_order(update: Update, context: ContextTypes.DEFAULT_TYPE, pa
             payment_method=payment_method,
             paid_amount=paid_amount,
             remaining_amount=remaining_amount,
+            fee=fee,
         ),
     )
 
@@ -1232,6 +1262,7 @@ async def _finalize_order(update: Update, context: ContextTypes.DEFAULT_TYPE, pa
         payment_method=payment_method,
         paid_amount=paid_amount,
         remaining_amount=remaining_amount,
+        fee=fee,
     )
 
     admin_chat_id = config.get_admin_chat_id()

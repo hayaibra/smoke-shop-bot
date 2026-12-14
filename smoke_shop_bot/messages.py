@@ -165,9 +165,40 @@ BTN_SYRIATELCASH = "سيريتل كاش"
 # ط) الدفع المسبق
 # ---------------------------------------------------------------------------
 
-def prepaid_instructions(amount_text: str, service_label: str, account_number: str, account_name: str) -> str:
+SHAMCASH_FEE_LABEL = "ضريبة سحب شام كاش 1%"
+SHAMCASH_FEE_NOTE = (
+    "⚠️ ملاحظة: شام كاش بتفرض ضريبة سحب 1%، وبتنضاف على المبلغ يلي بتحوّلو "
+    "(المبلغ المؤكد + 1%).\n\n"
+)
+
+
+def prepaid_instructions(
+    amount_text: str,
+    service_label: str,
+    account_number: str,
+    account_name: str,
+    base_amount: Optional[int] = None,
+    fee: Optional[int] = None,
+    fee_note: bool = False,
+) -> str:
+    """
+    base_amount + fee: دفع عبر شام كاش ومعنا رقم واضح — منفصّل الضريبة ومنعرض المجموع.
+    fee_note: دفع عبر شام كاش بس ما فهمنا رقم واضح من رد التاجر — منكتفي بتنبيه الـ 1%.
+    """
+    if base_amount is not None and fee is not None:
+        return (
+            f"تمام 👌 قيمة الطلب {base_amount}\n"
+            f"➕ {SHAMCASH_FEE_LABEL}: {fee}\n"
+            f"💰 المبلغ المطلوب تحويله: {base_amount + fee}\n\n"
+            f"حوّل المبلغ عبر {service_label} عالرقم التالي:\n\n"
+            f"📱 {account_number}\n"
+            f"👤 باسم: {account_name}\n\n"
+            "بعد ما تحوّل، ابعتلنا صورة سكرين شوت لإشعار/إيصال التحويل هون بالشات 📸\n"
+            "منستنى الصورة لنأكدلك الطلب."
+        )
+    note = SHAMCASH_FEE_NOTE if fee_note else ""
     return (
-        f"تمام 👌 حوّل مبلغ {amount_text} عبر {service_label} عالرقم التالي:\n\n"
+        f"{note}تمام 👌 حوّل مبلغ {amount_text} عبر {service_label} عالرقم التالي:\n\n"
         f"📱 {account_number}\n"
         f"👤 باسم: {account_name}\n\n"
         "بعد ما تحوّل، ابعتلنا صورة سكرين شوت لإشعار/إيصال التحويل هون بالشات 📸\n"
@@ -192,13 +223,16 @@ DEPOSIT_INTRO = (
 )
 
 
-def deposit_instructions(amount_text: str, service_label: str, account_number: str, account_name: str) -> str:
+def deposit_instructions(
+    amount_text: str, service_label: str, account_number: str, account_name: str, fee_note: bool = False
+) -> str:
     """
     نسخة احتياطية بس — بتستخدم لما ما نقدر نفهم رقم واضح من رد التاجر
     (شوف deposit_instructions_split للحالة العادية: نص المبلغ بالضبط رعبون).
     """
+    note = SHAMCASH_FEE_NOTE if fee_note else ""
     return (
-        f"تمام 👌 هلق حوّل جزء من المبلغ الإجمالي ({amount_text}) كرعبون (متل ما تتفقو عليه)، "
+        f"{note}تمام 👌 هلق حوّل جزء من المبلغ الإجمالي ({amount_text}) كرعبون (متل ما تتفقو عليه)، "
         f"عبر {service_label} عالرقم التالي:\n\n"
         f"📱 {account_number}\n"
         f"👤 باسم: {account_name}\n\n"
@@ -214,11 +248,21 @@ def deposit_instructions_split(
     service_label: str,
     account_number: str,
     account_name: str,
+    fee: Optional[int] = None,
 ) -> str:
     """الحالة العادية: فهمنا رقم واضح من رد التاجر، فمنحسب نص المبلغ بالضبط تلقائياً."""
+    if fee is not None:
+        pay_block = (
+            f"هلق حوّل مبلغ الرعبون {deposit_amount}\n"
+            f"➕ {SHAMCASH_FEE_LABEL}: {fee}\n"
+            f"💰 المبلغ المطلوب تحويله هلق: {deposit_amount + fee}\n"
+            f"عبر {service_label} عالرقم التالي:\n\n"
+        )
+    else:
+        pay_block = f"هلق حوّل مبلغ الرعبون {deposit_amount} عبر {service_label} عالرقم التالي:\n\n"
     return (
         f"تمام 👌 قيمة الطلب الإجمالية {total_amount}.\n"
-        f"هلق حوّل مبلغ الرعبون {deposit_amount} عبر {service_label} عالرقم التالي:\n\n"
+        f"{pay_block}"
         f"📱 {account_number}\n"
         f"👤 باسم: {account_name}\n\n"
         "بعد ما تحوّل، ابعتلنا صورة سكرين شوت لإشعار/إيصال التحويل هون بالشات 📸\n"
@@ -234,6 +278,7 @@ def _payment_summary_line(
     paid_amount: Optional[int],
     remaining_amount: Optional[int],
     for_admin: bool,
+    fee: Optional[int] = None,
 ) -> str:
     """
     سطر واحد يلخّص المدفوع والباقي، حسب طريقة الدفع. بترجع "" (بلا أي سطر) لو ما
@@ -242,15 +287,16 @@ def _payment_summary_line(
     if payment_method is None or paid_amount is None or remaining_amount is None:
         return ""
 
+    fee_text = f" + {SHAMCASH_FEE_LABEL} ({fee})" if fee else ""
     if payment_method == "prepaid":
         if for_admin:
-            return f"💰 دفع الزبون المبلغ كامل: {paid_amount} (ما في باقي)."
-        return f"💰 دفعت المبلغ كامل ({paid_amount}) ✅ — ما عليك شي باقي."
+            return f"💰 دفع الزبون المبلغ كامل: {paid_amount}{fee_text} (ما في باقي)."
+        return f"💰 دفعت المبلغ كامل ({paid_amount}){fee_text} ✅ — ما عليك شي باقي."
 
     if payment_method == "deposit":
         if for_admin:
-            return f"💰 دفع الزبون رعبون: {paid_amount} — الباقي عليه: {remaining_amount}."
-        return f"💰 دفعت رعبون {paid_amount}، وباقي عليك {remaining_amount} بتدفعه عند الاستلام."
+            return f"💰 دفع الزبون رعبون: {paid_amount}{fee_text} — الباقي عليه: {remaining_amount}."
+        return f"💰 دفعت رعبون {paid_amount}{fee_text}، وباقي عليك {remaining_amount} بتدفعه عند الاستلام."
 
     # cod
     if for_admin:
@@ -279,9 +325,10 @@ def order_confirmation(
     payment_method: Optional[str] = None,
     paid_amount: Optional[int] = None,
     remaining_amount: Optional[int] = None,
+    fee: Optional[int] = None,
 ) -> str:
     summary_block = ""
-    line = _payment_summary_line(payment_method, paid_amount, remaining_amount, for_admin=False)
+    line = _payment_summary_line(payment_method, paid_amount, remaining_amount, for_admin=False, fee=fee)
     if line:
         summary_block = f"\n{line}\n"
 
@@ -483,9 +530,10 @@ def admin_final_order_notice(
     payment_method: Optional[str] = None,
     paid_amount: Optional[int] = None,
     remaining_amount: Optional[int] = None,
+    fee: Optional[int] = None,
 ) -> str:
     proof_line = "مرفقة تحت 👇" if has_payment_proof else "—"
-    summary_line = _payment_summary_line(payment_method, paid_amount, remaining_amount, for_admin=True)
+    summary_line = _payment_summary_line(payment_method, paid_amount, remaining_amount, for_admin=True, fee=fee)
     summary_block = f"{summary_line}\n" if summary_line else ""
     return (
         "🔔 طلب مؤكد جديد!\n\n"
