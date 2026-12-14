@@ -32,6 +32,7 @@ SUBSCRIBERS_PATH = BASE_DIR / "data" / "subscribers.json"
 PENDING_REPLIES_PATH = BASE_DIR / "data" / "pending_price_replies.json"
 QUOTES_PATH = BASE_DIR / "data" / "last_quotes.json"
 ORDERS_LOG_PATH = BASE_DIR / "data" / "orders_log.jsonl"
+SHAMCASH_QR_PATH = BASE_DIR / "assets" / "shamcash_qr.png"  # صورة باركود شام كاش (بتنبعت مع تعليمات الدفع)
 
 # --- حفظ تعديلات أسعار الدولار (/usdprices) بشكل دائم على GitHub ---
 # لازم تتعبى بمتغيرات البيئة (Render → Environment) — شوف github_sync.py.

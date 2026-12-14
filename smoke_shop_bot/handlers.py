@@ -12,6 +12,7 @@ from typing import Optional
 
 import pytz
 from telegram import Update
+from telegram.constants import ParseMode
 from telegram.error import BadRequest, Forbidden
 from telegram.ext import ApplicationHandlerStop, ContextTypes
 
@@ -1116,8 +1117,22 @@ async def cb_cash_service(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
                 amount_text, service_label, account_number, account_name, fee_note=is_shamcash
             )
 
-    await context.bot.send_message(chat_id, text)
+    # رقم الحساب بيطلع بخط "كود": الزبون بيضغط عليه وبينسخو بضغطة وحدة
+    await context.bot.send_message(
+        chat_id, messages.html_with_copyable(text, account_number), parse_mode=ParseMode.HTML
+    )
+    if is_shamcash:
+        await _send_shamcash_qr(context, chat_id)
     _schedule_idle_reminder(context, chat_id)
+
+
+async def _send_shamcash_qr(context: ContextTypes.DEFAULT_TYPE, chat_id: int) -> None:
+    """بيبعت صورة باركود شام كاش بعد تعليمات الدفع. لو الصورة ناقصة/فشل الإرسال ما بنوقف الطلب."""
+    try:
+        with open(config.SHAMCASH_QR_PATH, "rb") as qr_file:
+            await context.bot.send_photo(chat_id, qr_file, caption=messages.SHAMCASH_QR_CAPTION)
+    except (OSError, BadRequest, Forbidden) as exc:
+        logging.getLogger(__name__).warning("تعذر إرسال باركود شام كاش: %s", exc)
 
 
 # ---------------------------------------------------------------------------

@@ -3,6 +3,7 @@
 كل نصوص البوت بالعامية السورية — منقولة بالحرف من الدليل الأصلي.
 القيم [بين قوسين] بالدليل تنعبى هون من config.py أو من اختيارات الزبون الفعلية.
 """
+import html
 from typing import Optional
 
 import config
@@ -164,6 +165,21 @@ BTN_SYRIATELCASH = "سيريتل كاش"
 # ---------------------------------------------------------------------------
 # ط) الدفع المسبق
 # ---------------------------------------------------------------------------
+
+SHAMCASH_QR_CAPTION = "📷 أو امسح باركود شام كاش بتطبيقك 👆"
+
+
+def html_with_copyable(text: str, copy_value: str) -> str:
+    """
+    بيحوّل نص الرسالة لـ HTML آمن (escape)، وبيلف copy_value بوسم <code> منشان الزبون
+    يضغط عليه بتلغرام وينسخ رقم الحساب بضغطة وحدة. إذا القيمة مش موجودة بالنص بيرجع النص كما هو.
+    """
+    escaped_text = html.escape(text, quote=False)
+    escaped_value = html.escape(copy_value, quote=False)
+    if not escaped_value or escaped_value not in escaped_text:
+        return escaped_text
+    return escaped_text.replace(escaped_value, f"<code>{escaped_value}</code>", 1)
+
 
 SHAMCASH_FEE_LABEL = "ضريبة سحب شام كاش 1%"
 SHAMCASH_FEE_NOTE = (
