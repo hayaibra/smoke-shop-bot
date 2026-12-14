@@ -137,6 +137,23 @@ class TestPaymentSummaryInOrderConfirmation(unittest.TestCase):
         self.assertNotIn("💰", with_amounts)
 
 
+class TestCopyableAccountNumber(unittest.TestCase):
+    def test_number_wrapped_in_code_tag(self):
+        text = "حوّل عالرقم:\n📱 7afd8329\n👤 باسم: أوس"
+        out = m.html_with_copyable(text, "7afd8329")
+        self.assertIn("<code>7afd8329</code>", out)
+        self.assertEqual(out.count("<code>"), 1)
+
+    def test_text_is_html_escaped(self):
+        out = m.html_with_copyable("المبلغ <40500> & كذا\n📱 123", "123")
+        self.assertIn("&lt;40500&gt; &amp; كذا", out)
+        self.assertIn("<code>123</code>", out)
+
+    def test_missing_or_empty_value_leaves_text_unchanged(self):
+        self.assertEqual(m.html_with_copyable("نص", "999"), "نص")
+        self.assertEqual(m.html_with_copyable("نص", ""), "نص")
+
+
 class TestShamcashFeeMessages(unittest.TestCase):
     def test_prepaid_shamcash_shows_breakdown_and_total(self):
         text = m.prepaid_instructions("100000", "شام كاش", "0999", "أبو أحمد", base_amount=100000, fee=1000)
