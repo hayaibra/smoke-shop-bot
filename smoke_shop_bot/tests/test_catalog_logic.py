@@ -449,6 +449,11 @@ class TestCatalogLoading(unittest.TestCase):
             self.assertEqual(units["📦📦 كرتونة"]["multiplier"], 16, msg=name)
             self.assertEqual(units["🥡 نص كرتونة"]["multiplier"], 8, msg=name)
 
+    def test_lighters_type_has_four_new_items(self):
+        # قسم قداحات، نوع "قداحات": انضاف إله وشيعة/كليبر/MK/وشيعة شلمون جنب "قداحات ضو".
+        variants = cl.get_variants(self.catalog, "قداحات", "قداحات")
+        self.assertEqual(variants, ["قداحات ضو", "وشيعة", "كليبر", "MK", "وشيعة شلمون"])
+
     def test_nakhla_molasses_type_removed(self):
         # "معسل نخلة" انحذف بالكامل من الكتالوج (طلب التاجرة)؛ أصنافه بضلها بـ
         # price_sheet.json كـ orphans منشان أرقام الأصناف ما تتحرك.

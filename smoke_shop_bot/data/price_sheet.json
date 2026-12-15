@@ -2976,5 +2976,26 @@
         "default_price": 0
       }
     ]
+  },
+  {
+    "brand": "قداحات",
+    "items": [
+      {
+        "name": "وشيعة",
+        "default_price": 0
+      },
+      {
+        "name": "كليبر",
+        "default_price": 0
+      },
+      {
+        "name": "MK",
+        "default_price": 0
+      },
+      {
+        "name": "وشيعة شلمون",
+        "default_price": 0
+      }
+    ]
   }
 ]
