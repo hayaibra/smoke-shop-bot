@@ -769,7 +769,7 @@ async def cmd_set_prices(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         return  # ما منرد إطلاقاً لغير التاجر — منشان ما نلفت الانتباه لوجود الأمر
 
     await context.bot.send_message(chat_id, messages.SET_PRICES_INTRO)
-    chunks = ps_logic.format_admin_reference(prices_state.FLAT_ITEMS, prices_state.current_prices())
+    chunks = ps_logic.format_admin_reference(prices_state.visible_flat_items(), prices_state.current_prices())
     for chunk in chunks:
         await context.bot.send_message(chat_id, chunk)
     await context.bot.send_message(chat_id, messages.SET_PRICES_INSTRUCTIONS)
