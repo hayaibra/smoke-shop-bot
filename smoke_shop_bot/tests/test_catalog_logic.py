@@ -454,6 +454,15 @@ class TestCatalogLoading(unittest.TestCase):
         variants = cl.get_variants(self.catalog, "قداحات", "قداحات")
         self.assertEqual(variants, ["قداحات ضو", "وشيعة", "كليبر", "MK", "وشيعة شلمون"])
 
+    def test_electronic_hookah_mazaya_type_added(self):
+        # نوع جديد "اراكيل الكترونية مزايا" جنب "اراكيل الكترونية برو".
+        types = cl.get_types(self.catalog, "اراكيل الكترونية")
+        self.assertEqual(types, ["اراكيل الكترونية برو", "اراكيل الكترونية مزايا"])
+        self.assertEqual(
+            cl.get_variants(self.catalog, "اراكيل الكترونية", "اراكيل الكترونية مزايا"),
+            ["اراكيل الكترونية مزايا"],
+        )
+
     def test_nakhla_molasses_type_removed(self):
         # "معسل نخلة" انحذف بالكامل من الكتالوج (طلب التاجرة)؛ أصنافه بضلها بـ
         # price_sheet.json كـ orphans منشان أرقام الأصناف ما تتحرك.
