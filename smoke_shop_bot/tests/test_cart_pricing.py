@@ -433,6 +433,10 @@ class TestRealCatalogAndPriceSheetConsistency(unittest.TestCase):
     # لماركاته الأربعة بضلها بـ price_sheet.json كـ orphans (الأصناف العامة الأربعة
     # أصلاً orphans فوق).
     ORPHANED_PRICE_SHEET_ITEMS |= {
+        # "معسل نخلة" انحذف بالكامل من الكتالوج (طلب التاجرة).
+        ("معسل نخلة", "نخلة صلاحية"), ("معسل نخلة", "نخلة مطار"), ("معسل نخلة", "نخلة لبناني"),
+        ("معسل نخلة", "كف نخلة صلاحية باركود"), ("معسل نخلة", "كف نخلة صلاحية شركة"),
+        ("معسل نخلة", "كف نخلة لبناني"), ("معسل نخلة", "كيس نخلة صلاحية 250 غ"),
         ("مالبورو", "مالبورو ابيض"), ("مالبورو", "مالبورو احمر"),
         ("مالبورو", "مالبورو كوين ازرق"), ("مالبورو", "مالبورو كوين اسود"),
         ("كينت", "كينت فضي"), ("كينت", "كينت ازرق"),
@@ -879,7 +883,7 @@ class TestRealCatalogAndPriceSheetConsistency(unittest.TestCase):
             for type_ in cl.get_types(self.catalog, category)
         )
         self.assertEqual(total_variants, len(self.flat_items) - len(self.ORPHANED_PRICE_SHEET_ITEMS))
-        self.assertEqual(total_variants, 482)
+        self.assertEqual(total_variants, 475)
 
 
 class TestRealCatalogCharcoalCartonUnits(unittest.TestCase):

@@ -84,7 +84,7 @@ class TestCatalogLoading(unittest.TestCase):
         self.assertIn("اليغانس", cl.get_types(self.catalog, "دخان"))
         self.assertEqual(len(cl.get_types(self.catalog, "دخان")), 36)  # بالميرا + دفتر شام انضموا لنوع \"ملحقات دخان عربي\"
         # ١٤ ناقص ٤ ماركات انحذفوا بالكامل بعدين (الخلة/تيرا/دينفر/ملكي).
-        self.assertEqual(len(cl.get_types(self.catalog, "معسل")), 11)  # + "الحبايب"
+        self.assertEqual(len(cl.get_types(self.catalog, "معسل")), 10)  # + "الحبايب" - "معسل نخلة"
 
     def test_habayeb_molasses_type_added_at_end_with_two_variants(self):
         # نوع معسل جديد "الحبايب": بآخر قائمة المعسل، وفيه صنفين.
@@ -449,39 +449,10 @@ class TestCatalogLoading(unittest.TestCase):
             self.assertEqual(units["📦📦 كرتونة"]["multiplier"], 16, msg=name)
             self.assertEqual(units["🥡 نص كرتونة"]["multiplier"], 8, msg=name)
 
-    def test_nakhla_salahiya_items_got_carton_25_half_13(self):
-        # كل أصناف "معسل نخلة" يلي اسمها فيه كلمة "صلاحية" — التاجرة حددت
-        # كرتونتهن = ٢٥ علبة (نص كرتونة = ١٣، لأنو ٢٥ رقم فردي وما بينقسم
-        # بالتساوي). قبل هيك هالأصناف ما كان إلها كرتونة إطلاقاً (بس "عدد").
-        # ملاحظة: صنفين منهن ("كف نخلة صلاحية باركود"/"شركة") انعدّلت
-        # كرتونتهن لاحقاً لـ٤٠ — شوف test_kaf_salahiya_items_got_carton_40_half_20.
-        salahiya_variants = ["نخلة صلاحية", "كيس نخلة صلاحية 250 غ"]
-        variants = cl.get_variants(self.catalog, "معسل", "معسل نخلة")
-        for name in salahiya_variants:
-            self.assertIn(name, variants, msg=name)
-            units = {u["name"]: u for u in cl.get_units(self.catalog, "معسل", "معسل نخلة", name)}
-            self.assertEqual(set(units), {"📦📦 كرتونة", "🥡 نص كرتونة", "🧮 عدد"}, msg=name)
-            self.assertEqual(units["📦📦 كرتونة"]["multiplier"], 25, msg=name)
-            self.assertFalse(units["📦📦 كرتونة"]["fixed"], msg=name)
-            self.assertEqual(units["🥡 نص كرتونة"]["multiplier"], 13, msg=name)
-            self.assertTrue(units["🥡 نص كرتونة"]["fixed"], msg=name)
-            self.assertEqual(units["🧮 عدد"]["multiplier"], 1, msg=name)
-
-    def test_kaf_salahiya_items_got_carton_40_half_20(self):
-        # كل أصناف "معسل" (أي ماركة) يلي بأسمها كلمتين "كف" و"صلاحية" سوا —
-        # حالياً بس صنفين تحت "معسل نخلة" — التاجرة عدّلت كرتونتهن لـ٤٠ علبة
-        # (نص كرتونة = ٢٠)، بعد ما كانوا ٢٥ متل باقي أصناف "صلاحية".
-        kaf_salahiya_variants = ["كف نخلة صلاحية باركود", "كف نخلة صلاحية شركة"]
-        variants = cl.get_variants(self.catalog, "معسل", "معسل نخلة")
-        for name in kaf_salahiya_variants:
-            self.assertIn(name, variants, msg=name)
-            units = {u["name"]: u for u in cl.get_units(self.catalog, "معسل", "معسل نخلة", name)}
-            self.assertEqual(set(units), {"📦📦 كرتونة", "🥡 نص كرتونة", "🧮 عدد"}, msg=name)
-            self.assertEqual(units["📦📦 كرتونة"]["multiplier"], 40, msg=name)
-            self.assertFalse(units["📦📦 كرتونة"]["fixed"], msg=name)
-            self.assertEqual(units["🥡 نص كرتونة"]["multiplier"], 20, msg=name)
-            self.assertTrue(units["🥡 نص كرتونة"]["fixed"], msg=name)
-            self.assertEqual(units["🧮 عدد"]["multiplier"], 1, msg=name)
+    def test_nakhla_molasses_type_removed(self):
+        # "معسل نخلة" انحذف بالكامل من الكتالوج (طلب التاجرة)؛ أصنافه بضلها بـ
+        # price_sheet.json كـ orphans منشان أرقام الأصناف ما تتحرك.
+        self.assertNotIn("معسل نخلة", cl.get_types(self.catalog, "معسل"))
 
     def test_mazaya_brand_wide_carton_12_half_6(self):
         # التاجرة حددت كرتونة "معسل مزايا" = ١٢ علبة (نص كرتونة = ٦) لكل أصناف

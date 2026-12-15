@@ -238,7 +238,7 @@ class TestVisibleFlatItems(unittest.TestCase):
         self.assertEqual(visible_by_pair[("ايكو نارا", "فحم ايكو نارا احمر")]["index"], 614)
 
     def test_visible_count_is_full_count_minus_orphans(self):
-        self.assertEqual(len(prices_state.visible_flat_items()), len(prices_state.FLAT_ITEMS) - 135)
+        self.assertEqual(len(prices_state.visible_flat_items()), len(prices_state.FLAT_ITEMS) - 142)
 
 
 class TestCurrentPricesWithUsdRate(unittest.TestCase):
