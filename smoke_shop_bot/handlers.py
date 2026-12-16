@@ -297,7 +297,7 @@ async def _render_cart(context, chat_id, user_data, header_line, added_summary=N
     if added_summary is not None:
         text = messages.cart_screen(added_summary, cart_text)
     else:
-        text = f"{header_line}\n\n🛒 هيدي سلتك لهلق:\n{cart_text}\n\nشو حابب تعمل؟"
+        text = f"{header_line}\n\n{messages.CART_HEADER}\n{cart_text}"
     await context.bot.send_message(chat_id, text, reply_markup=kb.build_cart_keyboard())
 
 

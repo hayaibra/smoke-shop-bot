@@ -64,20 +64,12 @@ INVALID_COUNT_MESSAGE = "بس رقم صحيح أكبر من صفر لو سمحت
 # و) شاشة السلة
 # ---------------------------------------------------------------------------
 
+CART_HEADER = "🛒 سلتك حاليا:"  # جملة ثابتة فوق محتوى السلة
+
+
 def cart_screen(added_summary: str, cart_text: str) -> str:
-    # لو أضفنا أكتر من صنف سوا (multi-select)، added_summary بيكون أكتر من سطر —
-    # بهالحالة منحط ✅ جنب كل سطر لحاله بدل ما نحطها مرة وحدة بالآخر بس.
-    if "\n" in added_summary:
-        summary_block = "\n".join(f"{line} ✅" for line in added_summary.split("\n"))
-    else:
-        summary_block = f"{added_summary} ✅"
-    return (
-        f"تمام، ضفنالك:\n"
-        f"{summary_block}\n\n"
-        f"🛒 هيدي سلتك لهلق:\n"
-        f"{cart_text}\n\n"
-        f"شو حابب تعمل؟"
-    )
+    # added_summary ما عاد بيظهر (طلب التاجرة): الشاشة بتعرض بس السلة الحالية.
+    return f"{CART_HEADER}\n{cart_text}"
 
 
 BTN_ADD_MORE = "➕ ضيف صنف تاني"

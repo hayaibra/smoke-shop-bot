@@ -137,6 +137,15 @@ class TestPaymentSummaryInOrderConfirmation(unittest.TestCase):
         self.assertNotIn("💰", with_amounts)
 
 
+class TestCartScreenFixedHeader(unittest.TestCase):
+    def test_cart_screen_has_fixed_header_and_cart_only(self):
+        cart = "▫️ دخان – ماستر – ماستر طويل – 1 📦📦 كرتونة"
+        out = m.cart_screen("ماستر – ماستر طويل – 1 📦📦 كرتونة", cart)
+        self.assertEqual(out, "🛒 سلتك حاليا:\n" + cart)
+        self.assertNotIn("ضفنالك", out)
+        self.assertNotIn("شو حابب تعمل", out)
+
+
 class TestShortCustomerPrompts(unittest.TestCase):
     """جمل واجهة الزبون المختصرة (طلب التاجرة): نص ثابت بدون عبارات عامية طويلة."""
 
