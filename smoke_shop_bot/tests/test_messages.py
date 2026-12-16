@@ -153,7 +153,7 @@ class TestShortCustomerPrompts(unittest.TestCase):
         self.assertEqual(m.MAIN_MENU_PROMPT, "اختر من القائمة")
         self.assertEqual(m.choose_type_prompt("دخان", "🚬"), "اختر النوع:")
         self.assertEqual(m.choose_type_prompt("فحم", "🔥"), "اختر النوع:")
-        self.assertEqual(m.choose_unit_prompt("ماستر قصير"), "حدد الكمية:")
+        self.assertEqual(m.choose_unit_prompt("ماستر قصير"), "حدد الكمية: ماستر قصير")
         self.assertEqual(m.enter_count_prompt("📦📦 كرتونة"), "حدد العدد")
         self.assertEqual(m.CANCEL_ORDER_MESSAGE, "تم إلغاء الطلب")
         self.assertEqual(m.IDLE_CONTINUE_ACK, "تابع")

@@ -51,7 +51,7 @@ BTN_CART_BACK_TO_TYPES = "🔙 رجوع لقائمة الأنواع"
 # ---------------------------------------------------------------------------
 
 def choose_unit_prompt(product_name: str) -> str:
-    return "حدد الكمية:"
+    return f"حدد الكمية: {product_name}"
 
 
 def enter_count_prompt(unit_name: str) -> str:
