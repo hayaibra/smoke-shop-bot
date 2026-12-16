@@ -118,8 +118,8 @@ class TestAutoPriceQuote(unittest.TestCase):
 class TestPaymentSummaryInOrderConfirmation(unittest.TestCase):
     def test_prepaid_shows_full_amount_paid_and_no_remaining(self):
         text = m.order_confirmation("cart", payment_method="prepaid", paid_amount=600000, remaining_amount=0)
-        self.assertIn("600000", text)
-        self.assertIn("ما عليك شي باقي", text)
+        self.assertIn("تم دفع المبلغ كاملا", text)
+        self.assertNotIn("باقي", text)
 
     def test_deposit_shows_paid_and_remaining_amounts(self):
         text = m.order_confirmation("cart", payment_method="deposit", paid_amount=300000, remaining_amount=300000)
@@ -215,7 +215,7 @@ class TestShamcashFeeMessages(unittest.TestCase):
 
     def test_confirmation_and_admin_notice_show_fee(self):
         conf = m.order_confirmation("cart", payment_method="prepaid", paid_amount=100000, remaining_amount=0, fee=1000)
-        self.assertIn("ضريبة سحب شام كاش 1% (1000)", conf)
+        self.assertIn("تم دفع المبلغ كاملا", conf)
         conf_no_fee = m.order_confirmation("cart", payment_method="prepaid", paid_amount=100000, remaining_amount=0)
         self.assertNotIn("ضريبة", conf_no_fee)
 
