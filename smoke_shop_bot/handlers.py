@@ -603,7 +603,7 @@ async def cb_cart_clear(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     user_data["cart"] = cart
     user_data["cart_backup"] = backup
     user_data["awaiting_price_confirmation"] = False
-    await context.bot.send_message(chat_id, "🗑️ تمام، مسحنا السلة بالكامل.")
+    await context.bot.send_message(chat_id, "تم مسح السلة")
     await _render_category(context, chat_id, user_data)
     _schedule_idle_reminder(context, chat_id)
 
