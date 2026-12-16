@@ -189,7 +189,7 @@ class TestCopyableAccountNumber(unittest.TestCase):
 class TestShamcashFeeMessages(unittest.TestCase):
     def test_prepaid_shamcash_shows_breakdown_and_total(self):
         text = m.prepaid_instructions("100000", "شام كاش", "0999", "أبو أحمد", base_amount=100000, fee=1000)
-        self.assertIn("قيمة الطلب 100000", text)
+        self.assertIn("👌 قيمة الفاتورة 100000", text)
         self.assertIn("ضريبة سحب شام كاش 1%: 1000", text)
         self.assertIn("المبلغ المطلوب تحويله: 101000", text)
         self.assertIn("0999", text)

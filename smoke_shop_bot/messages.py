@@ -185,7 +185,7 @@ def prepaid_instructions(
     """
     if base_amount is not None and fee is not None:
         return (
-            f"تمام 👌 قيمة الطلب {base_amount}\n"
+            f"👌 قيمة الفاتورة {base_amount}\n"
             f"➕ {SHAMCASH_FEE_LABEL}: {fee}\n"
             f"💰 المبلغ المطلوب تحويله: {base_amount + fee}\n\n"
             f"حوّل المبلغ عبر {service_label} عالرقم التالي:\n\n"

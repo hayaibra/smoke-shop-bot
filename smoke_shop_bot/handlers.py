@@ -633,6 +633,7 @@ async def cb_cart_price_inquiry(update: Update, context: ContextTypes.DEFAULT_TY
         priced_cart_text = cl.format_priced_cart_text(cart, line_prices)
 
         storage.save_last_quote(config.QUOTES_PATH, chat_id, f"{total}")
+        context.user_data["quote_total"] = total  # نسخة احتياطية بالذاكرة (لو ملف الأسعار انمسح/اتأخر)
 
         await context.bot.send_message(
             chat_id,
@@ -682,6 +683,9 @@ async def on_admin_price_reply(update: Update, context: ContextTypes.DEFAULT_TYP
 
     admin_text = message.text or ""
     storage.save_last_quote(config.QUOTES_PATH, customer_chat_id, admin_text)
+    quoted = cl.extract_amount(admin_text)
+    if quoted is not None:
+        context.application.user_data[customer_chat_id]["quote_total"] = quoted  # نسخة احتياطية
     full_text = messages.price_reply_footer(admin_text)
 
     try:
@@ -1094,6 +1098,8 @@ async def cb_cash_service(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     is_shamcash = service_key == "shamcash"
 
     total_amount = cl.extract_amount(last_quote_text) if last_quote_text else None
+    if total_amount is None:
+        total_amount = user_data.get("quote_total")  # احتياط: لو الملف ما لقى السعر
 
     if payment_method == "deposit":
         if total_amount is not None:
@@ -1213,6 +1219,8 @@ def _payment_split_for(user_data: dict, chat_id: int, payment_method: str) -> tu
     """
     last_quote_text = storage.get_last_quote(config.QUOTES_PATH, chat_id)
     total_amount = cl.extract_amount(last_quote_text) if last_quote_text else None
+    if total_amount is None:
+        total_amount = user_data.get("quote_total")
     if total_amount is None:
         return None, None, None
     if payment_method == "prepaid":
