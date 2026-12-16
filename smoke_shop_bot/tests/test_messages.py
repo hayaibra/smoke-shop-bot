@@ -137,6 +137,29 @@ class TestPaymentSummaryInOrderConfirmation(unittest.TestCase):
         self.assertNotIn("💰", with_amounts)
 
 
+class TestShortCustomerPrompts(unittest.TestCase):
+    """جمل واجهة الزبون المختصرة (طلب التاجرة): نص ثابت بدون عبارات عامية طويلة."""
+
+    def test_short_prompts(self):
+        self.assertEqual(m.MAIN_MENU_PROMPT, "اختر من القائمة")
+        self.assertEqual(m.choose_type_prompt("دخان", "🚬"), "اختر النوع:")
+        self.assertEqual(m.choose_type_prompt("فحم", "🔥"), "اختر النوع:")
+        self.assertEqual(m.choose_unit_prompt("ماستر قصير"), "حدد الكمية:")
+        self.assertEqual(m.enter_count_prompt("📦📦 كرتونة"), "حدد العدد")
+        self.assertEqual(m.CANCEL_ORDER_MESSAGE, "تم إلغاء الطلب")
+        self.assertEqual(m.IDLE_CONTINUE_ACK, "تابع")
+        self.assertEqual(m.IDLE_REMINDER, "اضغط الغاء في حالة عدم المتابعة")
+
+    def test_variant_prompt_same_for_all_sections(self):
+        expected = "اختر الصنف ( بإمكانك اختيار متعدد ) ثم اضغط أضف المختار للسلة"
+        for section in ("دخان", "فحم", "قداحات", "إكسسوارات", "اراكيل الكترونية", "معسل"):
+            self.assertEqual(m.choose_variant_prompt(section, "ماستر"), expected)
+
+    def test_welcome_is_one_short_line(self):
+        self.assertTrue(m.welcome().startswith("أهلا و سهلا بكم ب"))
+        self.assertNotIn("\n", m.welcome())
+
+
 class TestCopyableAccountNumber(unittest.TestCase):
     def test_number_wrapped_in_code_tag(self):
         text = "حوّل عالرقم:\n📱 7afd8329\n👤 باسم: أوس"
