@@ -713,9 +713,11 @@ async def _do_confirm_order(chat_id: int, context: ContextTypes.DEFAULT_TYPE) ->
         return
 
     user_data["awaiting_price_confirmation"] = False
-    await context.bot.send_message(chat_id, messages.CONFIRM_ORDER_MESSAGE)
     user_data["nav"] = "payment"
-    await context.bot.send_message(chat_id, messages.PAYMENT_METHOD_PROMPT, reply_markup=kb.build_payment_keyboard())
+    # رسالة وحدة: التأكيد + أزرار طريقة الدفع (شلنا جملة "كيف بدك تسدد قيمة الطلب؟")
+    await context.bot.send_message(
+        chat_id, messages.CONFIRM_ORDER_MESSAGE, reply_markup=kb.build_payment_keyboard()
+    )
     _schedule_idle_reminder(context, chat_id)
 
 
